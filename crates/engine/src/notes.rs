@@ -8,8 +8,8 @@ use std::path::PathBuf;
 
 use crate::{AppPaths, Engine, EngineError};
 
-/// Folder of the notes under the data folder; it travels with backups.
-pub(crate) const NOTES_DIR: &str = "notes";
+/// Folder of the notes under the data folder.
+const NOTES_DIR: &str = "notes";
 const NOTES_FILE: &str = "student-notes.md";
 
 impl AppPaths {

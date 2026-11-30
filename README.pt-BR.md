@@ -69,7 +69,8 @@ O programa da prova é lido no seu computador; só o conteúdo programático vai
   pergunta para qual você vai concorrer, então o plano traz as matérias comuns e só as
   específicas do *seu* cargo.
 - **Sua rotina.** O número de semanas e de horas por semana define um plano por semana,
-  matéria e tópico. Dá para manter várias provas lado a lado.
+  matéria e tópico. Na tela Plano de estudo, agrupe os tópicos por semana, matéria ou
+  dificuldade. Dá para manter várias provas lado a lado.
 - **PDF escaneado.** Páginas sem texto podem ser transcritas por um modelo de visão que
   você configura.
 
@@ -352,11 +353,11 @@ primeiro.
   <img src="docs/images/pt-BR/tour.png" alt="O tour guiado: o item Aula marcado na barra lateral com um cartão explicando a tela" width="80%">
 </p>
 
-**Trocando de computador.** Configurações → *Levar para outro computador* salva seus planos, desempenho, apostilas, discursivas e preferências num único arquivo `.kgbackup`. No computador novo, abra-o já na primeira tela da configuração (*Importar backup*) ou nas Configurações: só falta configurar a IA, porque o serviço de IA, a chave, os modelos e as contas conectadas nunca vão no arquivo. Importar substitui os estudos daquele computador, depois de guardar uma cópia deles na pasta `backups` dos dados do app. A licença, o acesso ao painel e o período de demonstração também ficam em cada computador; com painel, a IA vem dele e não há o que configurar. Um backup só abre na mesma marca, no mesmo canal e no mesmo ambiente, e a escola que bloqueia a exportação de apostilas também bloqueia a de backups.
+**Em outro computador.** Para o aluno que a escola cadastrou no painel, o progresso nos planos das turmas e o tempo de estudo ficam vinculados à conta dele: ao entrar com ela no computador novo, eles voltam junto com os planos das turmas. Os professores recuperam os planos que publicaram, com o progresso neles. Planos não publicados, as discursivas, os simulados, as preferências de estudo e as configurações ficam em cada computador; sem uma conta cadastrada, tudo fica no computador.
 
 **Durante a aula.** O botão de fones troca o microfone e o som (para um headset, por exemplo) sem parar a aula; Configurações → Microfone e som guarda a escolha. O quadro guarda tudo o que foi escrito na aula, com setas para voltar, e mostra código num painel escuro com números de linha e cores de sintaxe. Termos em inglês são ditos pela própria voz do tutor, com pronúncia brasileira, e aparecem como se escrevem. O chat aceita emojis coloridos, e você pode reagir ao que o tutor diz como no Teams (👍 ❤️ 😂 😮 😕 🙏): o tutor lê a reação e o seu humor, e 😕 traz outra explicação.
 
-**Minhas preferências de estudo.** O tutor anota como você gosta de aprender (exemplos práticos, ritmo mais devagar, o que você acha difícil) e lê essas anotações no começo de cada aula. Elas são um arquivo de texto que você edita em Configurações → Minhas preferências de estudo ou em qualquer editor; o que você escreve vale mais. Ficam no seu computador, vão para a IA junto com a aula e acompanham o backup. Ligadas por padrão; desligue no mesmo lugar.
+**Minhas preferências de estudo.** O tutor anota como você gosta de aprender (exemplos práticos, ritmo mais devagar, o que você acha difícil) e lê essas anotações no começo de cada aula. Elas são um arquivo de texto que você edita em Configurações → Minhas preferências de estudo ou em qualquer editor; o que você escreve vale mais. Ficam no seu computador e vão para a IA junto com a aula. Ligadas por padrão; desligue no mesmo lugar.
 
 ## Privado por padrão
 

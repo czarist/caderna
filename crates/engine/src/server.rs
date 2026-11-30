@@ -37,8 +37,8 @@ const RETRY_WHILE_BILLING_PAUSED: StdDuration = StdDuration::from_secs(10 * 60);
 /// Longest watermark kept (name and email), in characters.
 const MAX_WATERMARK_CHARS: usize = 120;
 
-pub(crate) const SESSION_SETTING: &str = "panel_session";
-pub(crate) const FALLBACK_ID_SETTING: &str = "panel_device_fallback";
+const SESSION_SETTING: &str = "panel_session";
+const FALLBACK_ID_SETTING: &str = "panel_device_fallback";
 /// Changing it gives every computer a new id, and so a new seat.
 const DEVICE_SALT: &str = "kg-device-v1";
 
