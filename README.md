@@ -70,7 +70,8 @@ The exam syllabus is read on your machine; only its content outline goes to the 
   asks which one you are applying for, so the plan has the shared subjects plus only
   *your* position's specific ones.
 - **Your schedule.** Number of weeks and hours per week shape a plan by week, subject
-  and topic. Keep several exams side by side.
+  and topic. In the plan, group topics by week, subject or difficulty. Keep several
+  exams side by side.
 - **Scanned PDFs.** Pages without text can be transcribed by a vision model you configure.
 
 <p align="center">
@@ -345,11 +346,11 @@ bar and mark schemes. The exam syllabus and past exams always come first.
   <img src="docs/images/tour.png" alt="The guided tour: the Lesson entry marked in the sidebar with a card explaining the screen" width="80%">
 </p>
 
-**Moving to another computer.** Settings → *Move to another computer* saves your plans, progress, handouts, written answers and preferences in one `.kgbackup` file. On the new computer, open it from the first screen of the setup (*Import backup*) or from Settings: only the AI is left to set up, since the AI service, its key, models and connected accounts never go into the file. Importing replaces that computer's study, after keeping a copy of it in the `backups` folder of the app's data. The licence, the sign-in to the panel and the demonstration period also stay on each computer; with a panel the AI comes from it, so there is nothing to set up. A backup opens only in the same brand, channel and environment, and a school that blocks exporting handouts also blocks exporting backups.
+**On another computer.** For students a school enrolled in its panel, progress in class plans and study time are linked to their account: after they sign in on the new computer, these come back, along with the class plans. Teachers get back the plans they published, with their progress. Unpublished plans, written answers, mock exams, study preferences and settings stay on each computer; without an enrolled account, everything does.
 
 **During the lesson.** The headphones button switches the microphone and the sound (to a headset, say) without stopping the lesson; Settings → Microphone and sound keeps the choice. The board keeps everything written in the lesson, with arrows to page back, and shows code in a dark panel with line numbers and syntax colors. English terms are said by the tutor's own voice, with a Brazilian pronunciation, and shown as written. The chat takes colored emoji, and you can react to what the tutor says as in Teams (👍 ❤️ 😂 😮 😕 🙏): the tutor reads the reaction and your mood, and 😕 brings another explanation.
 
-**My study preferences.** The tutor notes how you like to learn (practical examples, a slower pace, what you find hard) and reads those notes at the start of each lesson. They are a text file you can edit in Settings → My study preferences or in any editor; what you write comes first. They stay on your computer, go to the AI with the lesson and travel with backups. On by default; turn them off in the same place.
+**My study preferences.** The tutor notes how you like to learn (practical examples, a slower pace, what you find hard) and reads those notes at the start of each lesson. They are a text file you can edit in Settings → My study preferences or in any editor; what you write comes first. They stay on your computer and go to the AI with the lesson. On by default; turn them off in the same place.
 
 ## Private by default
 
