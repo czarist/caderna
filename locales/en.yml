@@ -311,6 +311,9 @@ lesson:
   type_hint: "Type and press Enter"
   board: "Board"
   board_empty: "The lesson's key points show up here."
+  board_older: "See what came before"
+  board_newer: "Back to the latest"
+  board_earlier: "Earlier pages"
   board_tip: "On the exam"
   board_example: "Example"
   board_image_source: "Picture: Wikipedia · %{title}"
@@ -320,6 +323,10 @@ lesson:
   resume: "Continue where it stopped"
   interrupt: "Interrupt the tutor (Esc)"
   captions: "Captions"
+  emoji: "Emoji"
+  send_keys: "Enter sends · Shift+Enter for a new line"
+  react: "React"
+  reaction_remove: "Remove reaction"
   transcript: "Transcript and chat"
   keys: "Hold Space to talk · Esc interrupts the tutor"
   open_settings: "Open settings"
@@ -497,6 +504,10 @@ setup:
   language:
     title: "Escolha o idioma · Choose your language"
     hint: "The app, the tutor and the AI prompts follow this language. You can change it later in Settings."
+    moving: "Already use %{app} on another computer? Bring your plans and preferences; here you only set up the AI."
+    moving_panel: "Already use %{app} on another computer? Bring your plans and preferences."
+    import: "Import backup"
+    importing: "Importing…"
   name:
     title: "What should we call you?"
     hint: "The tutor uses this name in lessons."
@@ -708,6 +719,14 @@ handout:
     answer_grid: "Quick answers"
 
 settings:
+  notes:
+    title: "My study preferences"
+    enabled: "Let the tutor note how I like to learn and use it in lessons"
+    hint: "The tutor notes what it notices (for example, that you prefer practical examples) and reads these notes at the start of each lesson. You can write, fix or delete anything. The notes stay on your computer and go to the AI provider with the lesson."
+    placeholder: "Write how you like to study: pace, kind of example, what you find hard..."
+    save: "Save notes"
+    open: "Open in editor"
+    open_after_save: "Save once to create the file"
   teacher:
     title: "Who teaches"
     hint: "Choose the teacher for your lessons. The matching voice is picked too when it is installed; you can change the voice below."
@@ -721,6 +740,7 @@ settings:
   language: "Language"
   save: "Save"
   discard: "Discard changes"
+  unsaved: "Unsaved changes"
   data_dir: "Your data is stored in %{path}"
   quiz_size: "Questions per quiz"
   quiz_style:
@@ -731,6 +751,18 @@ settings:
     true_false: "True/false (Cebraspe)"
     now_true_false: "For this exam: true/false."
     now_choice: "For this exam: multiple choice."
+  transfer:
+    title: "Move to another computer"
+    hint: "Save your plans, progress, handouts, written answers and preferences in one file and open it on the other computer. The AI (service, key, models and connected accounts) is not in the file: set it up on each computer."
+    hint_panel: "Save your plans, progress, handouts, written answers and preferences in one file and open it on the other computer. The license and sign-in are not in the file: sign in on each computer."
+    export: "Export backup…"
+    import: "Import backup…"
+    working: "Preparing the file…"
+    file_kind: "%{app} backup"
+    confirm: "Import %{file}?"
+    confirm_hint: "This computer's plans and progress will be replaced by the file's. First, a copy of what is here now is kept in the backups folder inside the app's data. The AI set up here stays as it is."
+    confirm_button: "Import and replace"
+    cancel: "Cancel"
   feedback:
     title: "Sounds and animations"
     sounds: "Interface sounds (clicks, right answers, achievements)"
@@ -790,7 +822,7 @@ settings:
     provider_hint: "Changing the provider fills in the address and models below; the key you typed is kept. Save to apply."
     base_url: "Address"
     api_key: "API key"
-    key_from_env: "Loaded from the .env file"
+    key_from_env: "From OPENAI_API_KEY (.env file or system variable). Type another key to use your own."
     model_plan: "Plan model"
     model_tutor: "Tutor model"
     model_quiz: "Quiz model"
@@ -917,6 +949,8 @@ working:
   minutes: "%{minutes} min"
 
 notice:
+  backup_imported: "Backup imported: your plans, progress and preferences are here."
+  backup_imported_ai: "Backup imported. Only this computer's AI is left to set up."
   mock_card_read: "Card read: %{filled} questions marked. Check before handing in."
   mock_card_read_doubtful: "Card read: %{filled} questions marked and %{doubtful} to check (highlighted)."
   courses_updated: "%{count} new or updated course(s) from your class."
@@ -942,6 +976,7 @@ notice:
   review_saved_no_date: "Review recorded."
   quiz_saved: "Quiz recorded: %{correct} of %{total}."
   nothing_heard: "I did not hear anything. Try speaking a bit closer to the microphone."
+  not_understood: "I heard you but could not make out the words. Could you say it again, a bit more slowly?"
   exported: "Report saved to %{path}."
   handout_saved: "Handout saved to %{path}."
   board_imported: "%{used} items used, %{set_aside} set aside as outside the syllabus."
@@ -1143,6 +1178,9 @@ discursive:
     case_language_hint: "Standard Portuguese: agreement, verb government, spelling, accents and punctuation."
 
 error:
+  backup:
+    not_a_backup: "This file is not a %{app} backup, or it is damaged."
+    too_new: "This backup was made by a newer version of %{app}. Update the app and try again."
   mock:
     card_image: "The photo could not be opened. Use JPG or PNG."
     card_markers: "The four black corner squares of the card were not found. Photograph the whole card, straight on, in good light."
@@ -1198,6 +1236,7 @@ error:
     vision_rejected: "The AI server refused the images (HTTP %{status}). Check that the vision model takes images."
     connection: "Could not connect to the AI server at %{url}."
     auth: "The AI server rejected the key. Check the API key in Settings."
+    auth_detail: "The AI server refused the key (%{detail}). Check the API key in Settings."
     copilot: "GitHub Copilot sign-in or request failed. Check your account sign-in and plan."
     rate_limited: "AI usage limit reached. Wait a little and try again."
     http: "The AI server returned an error (HTTP %{status})."
@@ -1951,3 +1990,12 @@ developer:
   present: "Present"
   present_stop: "Stop presenting"
   presenting: "Presenting with %{client}'s brand. The development strip is hidden until you stop; close this window to show the client."
+audio_devices:
+  title: "Microphone and sound"
+  button: "Microphone and sound"
+  microphone: "Microphone"
+  output: "Sound (speakers or headphones)"
+  system_default: "System default"
+  not_connected: "%{name} (not connected)"
+  refresh: "Refresh list"
+  hint: "Changes apply at once, also in the middle of a lesson."

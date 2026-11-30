@@ -2497,3 +2497,129 @@ fn a_plan_without_a_notice_uses_its_own_topics_for_handouts() {
         "{syllabus}"
     );
 }
+
+/// What stays on each computer besides the AI and its account sessions.
+const MACHINE_KEYS: [&str; 4] = [
+    "signed_license",
+    "panel_session",
+    "panel_device_fallback",
+    "demo_clock",
+];
+
+#[test]
+fn a_backup_is_blocked_with_the_handouts_but_an_import_is_not() {
+    let file = std::path::PathBuf::from("study.kgbackup");
+    assert_eq!(
+        Command::ExportBackup(file.clone()).restriction(),
+        Some(crate::Restriction::ExportHandouts)
+    );
+    assert_eq!(Command::ImportBackup(file).restriction(), None);
+}
+
+#[test]
+fn backup_moves_study_to_another_computer_without_its_ai() {
+    // Computer A: a plan, a handout file, an AI service and an account session.
+    let (mut a, dir_a) = engine_with_plan();
+    let plan = a.active_plan().unwrap().id;
+    let handouts = dir_a.path().join("handouts");
+    std::fs::create_dir_all(&handouts).unwrap();
+    let pdf = handouts.join("crase.pdf");
+    std::fs::write(&pdf, b"%PDF-1.4 crase").unwrap();
+    a.store
+        .insert_reading(
+            plan,
+            "Crase",
+            &pdf.display().to_string(),
+            "{}",
+            Engine::today(),
+        )
+        .unwrap();
+    a.settings.student_name = "Ana".into();
+    a.settings.quiz_size = 8;
+    a.settings.ai.api_key = "secret-key".into();
+    a.settings.ai.models.tutor = "tutor-model".into();
+    a.settings.save(&mut a.store, &AiConfig::default()).unwrap();
+    a.store.set_setting("chatgpt_session", "a-token").unwrap();
+    for key in MACHINE_KEYS {
+        a.store.set_setting(key, "a-machine-value").unwrap();
+    }
+
+    let file = dir_a.path().join(backup_file_name(Engine::today()));
+    a.handle(Command::ExportBackup(file.clone())).unwrap();
+    poll_until(&mut a, |e| !e.backup_busy());
+    assert!(
+        a.take_notices()
+            .iter()
+            .any(|n| matches!(n, Notice::Exported(p) if p == &file))
+    );
+    let bytes = std::fs::read(&file).unwrap();
+    assert!(!bytes.windows(10).any(|w| w == b"secret-key"));
+    assert!(!bytes.windows(7).any(|w| w == b"a-token"));
+
+    // Computer B: its own account session, no AI yet.
+    let dir_b = tempfile::tempdir().unwrap();
+    let paths_b = AppPaths::new(dir_b.path());
+    let mut b = Engine::new(paths_b.clone(), AiConfig::default()).unwrap();
+    b.store.set_setting("chatgpt_session", "b-token").unwrap();
+    // B has a licence of its own and nothing under the other keys.
+    for key in MACHINE_KEYS {
+        b.store.remove_setting(key).unwrap();
+    }
+    b.store.set_setting("signed_license", "b-licence").unwrap();
+    b.handle(Command::ImportBackup(file)).unwrap();
+    poll_until(&mut b, |e| !e.backup_busy());
+    assert!(b.take_notices().is_empty());
+    assert!(b.take_reload_request());
+    drop(b);
+    finish_import(&paths_b).unwrap();
+
+    // Read before the engine opens, which may start a clock of its own.
+    let moved_store = Store::open(&paths_b.database()).unwrap();
+    assert_eq!(
+        moved_store.setting("signed_license").unwrap().as_deref(),
+        Some("b-licence")
+    );
+    for key in &MACHINE_KEYS[1..] {
+        assert_eq!(moved_store.setting(key).unwrap(), None, "{key}");
+    }
+    drop(moved_store);
+
+    let b = Engine::new(paths_b, AiConfig::default()).unwrap();
+    assert_eq!(b.plans().len(), 1);
+    let plan_b = b.plans()[0].id;
+    let readings = b.store.readings(plan_b).unwrap();
+    let moved = std::path::PathBuf::from(&readings[0].path);
+    assert!(moved.starts_with(dir_b.path()), "{moved:?}");
+    assert_eq!(std::fs::read(&moved).unwrap(), b"%PDF-1.4 crase");
+    let settings = b.settings();
+    assert_eq!(settings.student_name, "Ana");
+    assert_eq!(settings.quiz_size, 8);
+    assert!(settings.ai.api_key.is_empty());
+    // With a panel the AI comes from it: nothing is left to set up.
+    assert_eq!(settings.ai_setup_pending, !kg_brand::has_server());
+    assert_eq!(
+        b.store.setting("chatgpt_session").unwrap().as_deref(),
+        Some("b-token")
+    );
+    // B's own study before the import was kept as a backup.
+    let kept = std::fs::read_dir(dir_b.path().join("backups"))
+        .unwrap()
+        .count();
+    assert_eq!(kept, 1);
+}
+
+#[test]
+fn a_file_that_is_not_a_backup_is_refused_and_nothing_changes() {
+    let (mut engine, dir) = engine_with_plan();
+    let file = dir.path().join("notes.kgbackup");
+    std::fs::write(&file, b"not a zip").unwrap();
+    engine.handle(Command::ImportBackup(file)).unwrap();
+    poll_until(&mut engine, |e| !e.backup_busy());
+    assert!(!engine.take_reload_request());
+    assert!(engine.take_notices().iter().any(|n| matches!(
+        n,
+        Notice::Error(EngineError::Backup(BackupProblem::NotABackup))
+    )));
+    assert_eq!(engine.plans().len(), 1);
+    assert!(!dir.path().join("import-staging").exists());
+}

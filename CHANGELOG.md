@@ -9,6 +9,80 @@ repository.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-30
+
+Synced with Know Giver 0.43.1, 0.46.0, 0.47.4 and 0.47.5. Korean (0.44.0) is not included.
+
+### Added
+- Move to another computer: Settings exports the study plans, progress, handouts, photos
+  of written answers and preferences to one `.kgbackup` file, and imports it on another
+  computer, also from the first screen of the setup. An import replaces that computer's
+  study after keeping a backup of it in `backups/`; a backup from a newer version is
+  refused. In the white-label base:
+  - the licence, panel session, device id and demonstration clock stay on each computer,
+    like the AI service, its key and account sessions: they never go into the file, and an
+    import keeps the ones already there;
+  - a backup opens only in the same brand, channel and environment;
+  - exporting one is blocked when the school blocks taking handouts out of the app;
+  - with a panel, no AI setup is asked after an import.
+- Microphone and sound can be changed during a lesson (headphones button) and in
+  Settings → Microphone and sound. The recording and the tutor's voice move to the new
+  device without stopping the lesson; a device that is unplugged falls back to the
+  system default.
+- The board keeps the whole lesson: arrows on the board page back through what was
+  written. Code goes on the board in a dark panel with line numbers and syntax colors
+  (`CODIGO:` lines and code blocks, which are never read aloud), and the tutor uses up to
+  three visual lines per answer, almost always in programming, logic and mathematics.
+- Colored emoji in the lesson chat (Twemoji) and a picker with 347 of them; other emoji
+  use the system's emoji font. The voice never reads emoji.
+- Reactions to the tutor's turns, as in Teams (👍 ❤️ 😂 😮 😕 🙏). The tutor gets them with
+  the next message and reads the student's emoji and mood: 😕 brings another explanation.
+- My study preferences: the tutor notes how the student likes to learn and reads those
+  notes at the start of each lesson. The notes are a Markdown file the student can edit
+  in Settings or in another app, travel with backups, and can be turned off (on by
+  default). The privacy policies say so (Caderna's is version `2026-11-29.1`); everyone
+  agrees to the documents again.
+
+### Changed
+- The lesson chat box has two lines that grow, a frame and the send button on the
+  right; Enter sends and Shift+Enter starts a new line.
+- The emoji button is a plain line smile, and the reaction button a small "+".
+- Emoji typed in the text field are drawn as line icons (Segoe UI Symbol on Windows)
+  instead of filled shapes.
+- English terms in Portuguese lessons are said by the tutor's own voice from a
+  Portuguese respelling ("implementí", "istringue") and shown as written; operators are
+  said in words. The separate English voice stays optional in Settings.
+- A refused AI key (HTTP 401/403) shows the server's own message and error code, so a
+  wrong key, an expired one and a blocked account can be told apart.
+
+### Fixed
+- Choosing a microphone or sound device from the lesson's headphones button did nothing:
+  the drop-downs opened inside a popup, which egui does not show. They are plain lists
+  there now; Settings keeps the drop-downs.
+- The chat panel widened past its column when the send-keys hint did not fit.
+- Long handout titles ran under their buttons; they wrap before them now.
+- The lesson bar stayed on step 1 when the tutor moved on without its step line; other
+  ways of writing it, and the tutor's own words, now move it forward.
+- Speech that was heard but came back without words (about one turn in five with
+  Nemotron) is read again by another installed recognizer, and the student is told when
+  it still fails instead of the lesson going quiet. The clip is kept as
+  `last-unrecognized.wav`.
+- In Japanese and Chinese lessons with the English voice on, the tutor was asked to mark
+  every sentence as English.
+- The lesson froze with a long chat: every message was searched for emoji on every frame.
+  Messages without emoji are drawn as before, and the search only tries the emoji that
+  start with each character.
+- Opening the emoji picker closed the app.
+- AI key: the `OPENAI_API_KEY` from `.env` or a system variable is used only for the
+  server it came with. After switching provider (for example to Z.ai), a key meant for
+  another server (such as a LiteLLM one) is no longer sent and refused with "the AI
+  server refused the key"; the key field stays empty until the student types one.
+- Settings: Save and Discard stay in a fixed bar at the bottom of the screen, with an
+  "unsaved changes" note. At the end of the long page they were easy to miss, and
+  leaving without saving dropped every change.
+- Settings: the note under an inherited API key names its real source, `OPENAI_API_KEY`
+  in `.env` or a system variable.
+
 ## [0.7.0] - 2026-11-27
 
 ### Added

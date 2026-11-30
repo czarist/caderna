@@ -269,6 +269,7 @@ pub fn notice(notice: &Notice) -> (String, bool) {
             t!("notice.quiz_saved", correct = correct, total = total)
         }
         Notice::NothingHeard => t!("notice.nothing_heard"),
+        Notice::NotUnderstood => t!("notice.not_understood"),
         Notice::Exported(path) => t!("notice.exported", path = path.display()),
         Notice::HandoutSaved(path) => t!("notice.handout_saved", path = path.display()),
         Notice::ContentPrepared(summary) => match (&summary.pdf, summary.failed) {
@@ -369,6 +370,9 @@ pub fn error_message(err: &EngineError) -> String {
             module = crate::screens::demo::module_name(*module)
         ),
         EngineError::Ai(AiError::Connection { url, .. }) => t!("error.ai.connection", url = url),
+        EngineError::Ai(AiError::Auth { message, .. }) if !message.is_empty() => {
+            t!("error.ai.auth_detail", detail = message)
+        }
         EngineError::Ai(AiError::Auth { .. }) => t!("error.ai.auth"),
         EngineError::Ai(AiError::Copilot(_)) => t!("error.ai.copilot"),
         EngineError::Ai(AiError::ChatGpt(_)) => t!("error.ai.chatgpt"),
@@ -442,6 +446,10 @@ pub fn error_message(err: &EngineError) -> String {
         }
         EngineError::Rubric(_) => t!("error.writing.rubric"),
         EngineError::SetupIncomplete => t!("error.setup_incomplete"),
+        EngineError::Backup(kg_engine::BackupProblem::NotABackup) => {
+            t!("error.backup.not_a_backup")
+        }
+        EngineError::Backup(kg_engine::BackupProblem::TooNew) => t!("error.backup.too_new"),
         EngineError::ExamFormat(_) => t!("error.mock.format"),
         EngineError::MockExam(_) | EngineError::MockShort => t!("error.mock.questions"),
         EngineError::MockSubject(subject) => t!("error.mock.subject", subject = subject),

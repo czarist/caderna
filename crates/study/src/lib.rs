@@ -53,7 +53,8 @@ pub use quiz::{
 pub use reading::{Highlight, HighlightColor, HighlightId, Reading, ReadingId};
 pub use review::{ReviewGrade, ReviewState};
 pub use store::{
-    CourseLink, CoursePlan, CourseSubject, CourseTopic, SavedSchedule, Store, StoreError,
+    CourseLink, CoursePlan, CourseSubject, CourseTopic, SCHEMA_VERSION, SavedSchedule, Store,
+    StoreError,
 };
 
 /// Errors raised by study rules.

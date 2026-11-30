@@ -136,6 +136,11 @@ const UNFINISHED_EXTRA: f32 = 1.5;
 const OLD_DEFAULT_TURN_PAUSE: f32 = 1.0;
 /// Bumped when saved turn pauses are moved to a new default.
 const TURN_PAUSE_VERSION: u32 = 1;
+/// Version 1, only in development builds, turned the English voice on for
+/// everyone; its sudden change of voice sounded wrong, and the main voice now
+/// says English terms from the tutor's respelling instead. Version 2 turns
+/// off what version 1 turned on; a voice chosen by the student stays.
+const ENGLISH_VOICE_VERSION: u32 = 2;
 
 use crate::Teacher;
 
@@ -178,6 +183,13 @@ pub struct Settings {
     pub manuscript_ocr: ManuscriptOcr,
     /// Read tutor answers aloud.
     pub voice_enabled: bool,
+    /// Microphone by name; `None` follows the system default.
+    pub input_device: Option<String>,
+    /// Speakers or headphones by name; `None` follows the system default.
+    pub output_device: Option<String>,
+    /// The tutor notes how the student likes to learn and reads those notes
+    /// at the start of each lesson (see `notes`).
+    pub student_notes: bool,
     /// Stop listening when the student goes quiet.
     pub auto_stop: bool,
     /// Quiet, in seconds, after a finished sentence before the student's
@@ -202,6 +214,9 @@ pub struct Settings {
     /// Kokoro voice for English passages in lessons; `None` reads them in
     /// the main voice.
     pub english_voice: Option<EnglishVoice>,
+    /// Last [`ENGLISH_VOICE_VERSION`] applied; 0 in settings saved before it.
+    #[serde(default)]
+    pub english_voice_version: u32,
     pub tts_backend: TtsBackend,
     pub cloud_speech: CloudSpeechConfig,
     pub speech_pitch: f32,
@@ -263,6 +278,9 @@ pub struct Settings {
     pub ai_provider: String,
     /// The guided tour of the screens was finished or skipped.
     pub tour_done: bool,
+    /// Study was imported from another computer and this one has no AI
+    /// service yet: the first-run setup opens on the AI step.
+    pub ai_setup_pending: bool,
     /// Where the app is used; chosen with the terms.
     pub region: Option<Region>,
 }
@@ -274,6 +292,9 @@ impl Default for Settings {
             ai: AiConfig::default(),
             manuscript_ocr: ManuscriptOcr::default(),
             voice_enabled: true,
+            input_device: None,
+            output_device: None,
+            student_notes: true,
             auto_stop: true,
             turn_pause: DEFAULT_TURN_PAUSE,
             turn_pause_version: TURN_PAUSE_VERSION,
@@ -283,6 +304,7 @@ impl Default for Settings {
             whisper_model: WhisperModel::default(),
             voice: Voice::default(),
             english_voice: None,
+            english_voice_version: ENGLISH_VOICE_VERSION,
             tts_backend: TtsBackend::default(),
             cloud_speech: CloudSpeechConfig::default(),
             speech_pitch: 0.0,
@@ -311,6 +333,7 @@ impl Default for Settings {
             terms_accepted: None,
             ai_provider: String::new(),
             tour_done: false,
+            ai_setup_pending: false,
             region: None,
         }
     }
@@ -334,7 +357,7 @@ impl Settings {
             ai: env_ai.clone(),
             ..Self::default()
         });
-        if settings.ai.api_key.is_empty() {
+        if settings.ai.api_key.is_empty() && same_server(&settings.ai, env_ai) {
             settings.ai.api_key = env_ai.api_key.clone();
         }
         settings.normalize();
@@ -355,6 +378,7 @@ impl Settings {
     /// terms changed since the student agreed.
     pub fn needs_setup(&self) -> bool {
         self.setup_version < SETUP_VERSION
+            || self.ai_setup_pending
             || self.region.is_none()
             || self
                 .terms_accepted
@@ -400,6 +424,12 @@ impl Settings {
                     .push(kg_audio::CueGroup::Celebrations);
             }
             self.unlock_sound = true;
+        }
+        if self.english_voice_version < ENGLISH_VOICE_VERSION {
+            if self.english_voice_version == 1 {
+                self.english_voice = None;
+            }
+            self.english_voice_version = ENGLISH_VOICE_VERSION;
         }
         if self.turn_pause_version < TURN_PAUSE_VERSION {
             if (self.turn_pause - OLD_DEFAULT_TURN_PAUSE).abs() < 0.05 {
@@ -471,6 +501,14 @@ impl Settings {
     }
 }
 
+/// True when `ai` points at the server the environment configures. The
+/// `OPENAI_API_KEY` from `.env` or the system belongs to that server only:
+/// sending it to another one (a LiteLLM key to Z.ai, say) is always refused.
+pub(crate) fn same_server(ai: &AiConfig, env_ai: &AiConfig) -> bool {
+    let trim = |url: &str| url.trim().trim_end_matches('/').to_ascii_lowercase();
+    trim(&ai.base_url) == trim(&env_ai.base_url)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -498,6 +536,25 @@ mod tests {
         let mut on: Settings = serde_json::from_str(r#"{"unlock_sound":true}"#).unwrap();
         on.normalize();
         assert!(on.muted_sound_groups.is_empty());
+    }
+
+    #[test]
+    fn english_voice_turned_on_by_version_one_is_turned_off_once() {
+        let mut turned_on: Settings =
+            serde_json::from_str(r#"{"english_voice":"af_heart","english_voice_version":1}"#)
+                .unwrap();
+        turned_on.normalize();
+        assert_eq!(turned_on.english_voice, None);
+        assert_eq!(turned_on.english_voice_version, ENGLISH_VOICE_VERSION);
+        // Chosen again afterwards, it stays.
+        turned_on.english_voice = Some(EnglishVoice::Heart);
+        turned_on.normalize();
+        assert_eq!(turned_on.english_voice, Some(EnglishVoice::Heart));
+
+        let mut chosen: Settings =
+            serde_json::from_str(r#"{"english_voice":"am_michael"}"#).unwrap();
+        chosen.normalize();
+        assert_eq!(chosen.english_voice, Some(EnglishVoice::Michael));
     }
 
     #[test]
@@ -620,13 +677,32 @@ mod tests {
         );
         let loaded = Settings::load(&store, &env_ai()).unwrap();
         assert_eq!(loaded.ai.base_url, "http://localhost:11434/v1");
-        assert_eq!(loaded.ai.api_key, "env-key");
+        // The `.env` key belongs to the `.env` server, not to this one.
+        assert_eq!(loaded.ai.api_key, "");
 
         settings.ai.api_key = "typed-key".into();
         settings.save(&mut store, &env_ai()).unwrap();
         assert_eq!(
             Settings::load(&store, &env_ai()).unwrap().ai.api_key,
             "typed-key"
+        );
+    }
+
+    #[test]
+    fn env_key_is_never_sent_to_another_server() {
+        let mut store = Store::open_in_memory().unwrap();
+        let mut settings = Settings::load(&store, &env_ai()).unwrap();
+        assert_eq!(settings.ai.api_key, "env-key");
+        settings.ai.base_url = "https://api.z.ai/api/paas/v4".into();
+        settings.save(&mut store, &env_ai()).unwrap();
+        assert_eq!(Settings::load(&store, &env_ai()).unwrap().ai.api_key, "");
+
+        // Back on the `.env` server (any spelling), its key applies again.
+        settings.ai.base_url = "https://API.example/v4/ ".into();
+        settings.save(&mut store, &env_ai()).unwrap();
+        assert_eq!(
+            Settings::load(&store, &env_ai()).unwrap().ai.api_key,
+            "env-key"
         );
     }
 }
