@@ -9,7 +9,7 @@ use chrono::NaiveDate;
 use ring::signature::{ED25519, UnparsedPublicKey};
 use serde::{Deserialize, Serialize};
 
-pub(crate) const SETTING: &str = "signed_license";
+const SETTING: &str = "signed_license";
 const DOMAIN: &[u8] = b"kg-license-v1\0";
 
 /// Signed, versioned claims issued by the software licensor.

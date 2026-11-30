@@ -210,6 +210,8 @@ plan:
   summary: "%{weeks} 周 · %{topics} 個知識點 · 已完成 %{done} 個"
   by_week: "按周"
   by_subject: "按科目"
+  by_difficulty: "按難度"
+  difficulty_empty: "此難度沒有知識點。"
   switch: "切換計劃"
   week: "第 %{n} 周"
   this_week: "本週"
@@ -504,10 +506,6 @@ setup:
   language:
     title: "選擇語言 · Choose your language"
     hint: "程式、老師和給 AI 的指令都會使用這種語言。之後可以在設定中更改。"
-    moving: "已經在另一台電腦上使用 %{app}？匯入你的計劃和偏好設定，這裡只需設定 AI。"
-    moving_panel: "已經在另一台電腦上使用 %{app}？可以匯入你的計劃和偏好設定。"
-    import: "匯入備份"
-    importing: "正在匯入…"
   name:
     title: "我們該怎麼稱呼你？"
     hint: "老師上課時會用這個名字。"
@@ -751,18 +749,6 @@ settings:
     true_false: "是非題（Cebraspe）"
     now_true_false: "本考試：是非題。"
     now_choice: "本考試：選擇題。"
-  transfer:
-    title: "移轉到另一台電腦"
-    hint: "把學習計劃、學習紀錄、講義、主觀題作答和偏好設定儲存到一個檔案中，在另一台電腦上開啟。AI（服務、金鑰、模型和已連接的帳號）不包含在檔案中，請在每台電腦上分別設定。"
-    hint_panel: "將計劃、進度、講義、論述題答案和偏好設定儲存到一個檔案中，然後在另一台電腦上開啟。檔案不包含授權和登入資訊：請在每台電腦上分別登入。"
-    export: "匯出備份…"
-    import: "匯入備份…"
-    working: "正在準備檔案…"
-    file_kind: "%{app} 備份"
-    confirm: "匯入 %{file}？"
-    confirm_hint: "這台電腦上的學習計劃和學習紀錄將被檔案中的內容取代。在此之前，目前內容的副本會儲存在應用程式資料中的 backups 資料夾裡。這裡設定的 AI 保持不變。"
-    confirm_button: "匯入並取代"
-    cancel: "取消"
   feedback:
     title: "音效與動畫"
     sounds: "介面音效（點擊、答對、成就）"
@@ -949,8 +935,6 @@ working:
   minutes: "%{minutes} 分鐘"
 
 notice:
-  backup_imported: "備份已匯入：學習計劃、學習紀錄和偏好設定都在這裡了。"
-  backup_imported_ai: "備份已匯入。只剩下這台電腦的 AI 需要設定。"
   mock_card_read: "已讀取答案卡：%{filled} 題有標記。交卷前請核對。"
   mock_card_read_doubtful: "已讀取答案卡：%{filled} 題有標記，%{doubtful} 題需要核對（已醒目標示）。"
   courses_updated: "你的班級有 %{count} 門新增或更新的課程。"
@@ -1178,9 +1162,6 @@ discursive:
     case_language_hint: "規範的書面中文：語法、用詞、用字和標點。"
 
 error:
-  backup:
-    not_a_backup: "這個檔案不是 %{app} 備份，或者已損毀。"
-    too_new: "這個備份由較新版本的 %{app} 建立。請更新應用程式後再試。"
   mock:
     card_image: "無法開啟照片。請使用 JPG 或 PNG。"
     card_markers: "沒有找到答案卡四個角的黑色方塊。請在光線充足處正面拍下整張答案卡。"

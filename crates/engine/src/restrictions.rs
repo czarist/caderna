@@ -26,8 +26,7 @@ impl Command {
     /// What a school may block about this command.
     pub fn restriction(&self) -> Option<Restriction> {
         match self {
-            // A backup carries the handouts' PDFs.
-            Self::ExportReading(_) | Self::ExportSavedReading { .. } | Self::ExportBackup(_) => {
+            Self::ExportReading(_) | Self::ExportSavedReading { .. } => {
                 Some(Restriction::ExportHandouts)
             }
             _ => None,

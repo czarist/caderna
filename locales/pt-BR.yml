@@ -210,6 +210,8 @@ plan:
   summary: "%{weeks} semanas · %{topics} tópicos · %{done} concluídos"
   by_week: "Por semana"
   by_subject: "Por matéria"
+  by_difficulty: "Por dificuldade"
+  difficulty_empty: "Nenhum tópico neste nível."
   switch: "Trocar plano"
   week: "Semana %{n}"
   this_week: "esta semana"
@@ -504,10 +506,6 @@ setup:
   language:
     title: "Escolha o idioma · Choose your language"
     hint: "O app, o tutor e os prompts da IA seguem este idioma. Dá para trocar depois nas Configurações."
-    moving: "Já usa o %{app} em outro computador? Traga seus planos e preferências; aqui você só configura a IA."
-    moving_panel: "Já usa o %{app} em outro computador? Traga seus planos e preferências."
-    import: "Importar backup"
-    importing: "Importando…"
   name:
     title: "Como você quer ser chamado?"
     hint: "O tutor usa esse nome nas aulas."
@@ -751,18 +749,6 @@ settings:
     true_false: "Certo e errado (Cebraspe)"
     now_true_false: "Para este concurso: certo e errado."
     now_choice: "Para este concurso: múltipla escolha."
-  transfer:
-    title: "Levar para outro computador"
-    hint: "Salve seus planos, desempenho, apostilas, discursivas e preferências num único arquivo e abra-o no outro computador. A IA (serviço, chave, modelos e contas conectadas) não vai no arquivo: configure-a em cada computador."
-    hint_panel: "Salve seus planos, desempenho, apostilas, discursivas e preferências num único arquivo e abra-o no outro computador. A licença e o acesso não vão no arquivo: entre com a sua conta em cada computador."
-    export: "Exportar backup…"
-    import: "Importar backup…"
-    working: "Preparando o arquivo…"
-    file_kind: "Backup do %{app}"
-    confirm: "Importar %{file}?"
-    confirm_hint: "Os planos e o desempenho deste computador serão substituídos pelos do arquivo. Antes disso, uma cópia do que existe agora fica na pasta backups, dentro dos dados do app. A IA configurada aqui continua a mesma."
-    confirm_button: "Importar e substituir"
-    cancel: "Cancelar"
   feedback:
     title: "Sons e animações"
     sounds: "Sons da interface (cliques, acertos, conquistas)"
@@ -949,8 +935,6 @@ working:
   minutes: "%{minutes} min"
 
 notice:
-  backup_imported: "Backup importado: planos, desempenho e preferências estão aqui."
-  backup_imported_ai: "Backup importado. Falta só configurar a IA deste computador."
   mock_card_read: "Cartão lido: %{filled} questões marcadas. Confira antes de entregar."
   mock_card_read_doubtful: "Cartão lido: %{filled} questões marcadas e %{doubtful} para conferir (em destaque)."
   courses_updated: "%{count} curso(s) novo(s) ou atualizado(s) da sua turma."
@@ -1178,9 +1162,6 @@ discursive:
     case_language_hint: "Norma-padrão: concordância, regência, ortografia, acentuação e pontuação."
 
 error:
-  backup:
-    not_a_backup: "Este arquivo não é um backup do %{app} ou está danificado."
-    too_new: "Este backup foi feito por uma versão mais nova do %{app}. Atualize o app e tente de novo."
   mock:
     card_image: "Não foi possível abrir a foto. Use JPG ou PNG."
     card_markers: "Não achei os quatro quadrados pretos dos cantos do cartão. Fotografe o cartão inteiro, de frente, com boa luz."
