@@ -13,7 +13,7 @@ use chrono::{Days, NaiveDate};
 use kg_study::Store;
 use serde::{Deserialize, Serialize};
 
-pub(crate) const CLOCK_KEY: &str = "demo_clock";
+const CLOCK_KEY: &str = "demo_clock";
 const CLOCK_FILE: &str = "demo.json";
 
 /// Where this build stands.

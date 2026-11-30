@@ -9,6 +9,23 @@ repository.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-11-30
+
+Synced with Know Giver 0.47.6.
+
+### Added
+- The Study plan screen can group topics by week, subject or difficulty: easy, medium
+  and hard, in all five interface languages.
+
+### Removed
+- Backup files (0.8.0): exporting and importing a `.kgbackup`, in Settings and in the
+  first-run setup. For students enrolled in a panel, progress in class plans and study
+  time are already linked to their account and come back after signing in on another
+  computer. Unpublished plans, written answers, mock exams, preference notes and
+  settings are not sent to the panel and stay on each computer, as does everything
+  for people without an enrolled account. `.kgbackup` files already saved,
+  and copies in `backups/`, are not deleted, but the app no longer opens them.
+
 ## [0.8.0] - 2026-11-30
 
 Synced with Know Giver 0.43.1, 0.46.0, 0.47.4 and 0.47.5. Korean (0.44.0) is not included.
