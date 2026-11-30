@@ -1,6 +1,6 @@
 # Política de Privacidade do {{app}}
 
-Versão {{version}} · Última atualização: 23 de novembro de 2026.
+Versão {{version}} · Última atualização: 29 de novembro de 2026.
 
 Esta Política explica como tratamos dados pessoais no aplicativo {{app}}, no painel da
 escola (área do cliente) e no site do {{app}}, de acordo com a Lei nº 13.709/2018 (Lei Geral
@@ -79,6 +79,9 @@ Ficam na pasta de dados do aplicativo (`%LOCALAPPDATA%\{{data_dir}}` no Windows)
 - editais, provas, materiais, planos, progresso, quizzes, revisões, apostilas, destaques,
   notas, conversas das aulas, caderno de erros, fotos de respostas discursivas e as suas
   avaliações;
+- as anotações das preferências de estudo (`notes/student-notes.md`), escritas pelo usuário
+  e pelo tutor, quando essa opção está ligada (vem ligada e pode ser desligada nas
+  Configurações);
 - a identidade visual da Escola recebida do Painel;
 - se a Escola bloquear capturas de tela: o nome e o email do aluno, que aparecem em
   marca-d'água nas apostilas;
@@ -95,7 +98,7 @@ gravações de tela. Essa lista é lida no computador e não é guardada nem env
 |---|---|---|
 | Painel | Ao entrar: email e senha (por conexão criptografada) e, depois de tentativas erradas, o código digitado de uma imagem de verificação | Ao entrar no aplicativo e ao pedir uma nova senha |
 | Painel | Chave de licença; código do computador (identificador do sistema passado por hash); versão do app; sistema operacional; endereço IP | Ao ativar, ao abrir o app e a cada hora |
-| Painel, que repassa ao fornecedor de IA | Trechos do programa da prova e dos materiais, tópicos, mensagens e respostas, o nome do aluno (para o tutor chamá-lo) e textos das apostilas | Em cada tarefa de IA |
+| Painel, que repassa ao fornecedor de IA | Trechos do programa da prova e dos materiais, tópicos, mensagens e respostas, o nome do aluno (para o tutor chamá-lo), textos das apostilas e as preferências de estudo anotadas (se essa opção estiver ligada) | Em cada tarefa de IA |
 | Painel, para o modelo de visão do fornecedor de IA | Fotos de respostas discursivas e páginas de PDFs escaneados | Só quando o usuário escolhe a leitura pela nuvem; por padrão, as fotos são lidas no computador |
 | Painel | Progresso do aluno, planos e calendários de aulas publicados pelo professor, descritos na seção 3 | A cada hora e em "Sincronizar agora"; o calendário, quando o professor o publica |
 | Painel, base comum | Planos, apostilas e questões feitos pela IA, sem dados pessoais | Antes e depois de cada material feito pela IA |

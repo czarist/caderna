@@ -311,6 +311,9 @@ lesson:
   type_hint: "入力して Enter"
   board: "板書"
   board_empty: "レッスンの要点がここに表示されます。"
+  board_older: "前の板書を見る"
+  board_newer: "最新に戻る"
+  board_earlier: "前のページ"
   board_tip: "試験では"
   board_example: "例"
   board_image_source: "画像：Wikipedia · %{title}"
@@ -320,6 +323,10 @@ lesson:
   resume: "止めたところから再開"
   interrupt: "先生の話を止める（Esc）"
   captions: "字幕"
+  emoji: "絵文字"
+  send_keys: "Enter で送信 · Shift+Enter で改行"
+  react: "リアクション"
+  reaction_remove: "リアクションを外す"
   transcript: "会話の記録とチャット"
   keys: "スペース長押しで話す · Esc で先生を止める"
   open_settings: "設定を開く"
@@ -497,6 +504,10 @@ setup:
   language:
     title: "言語を選択 · Choose your language"
     hint: "アプリ、先生、AIへの指示はこの言語になります。後から設定で変更できます。"
+    moving: "別のコンピューターで %{app} を使っていますか？プランと設定を持ってくれば、ここでは AI を設定するだけです。"
+    moving_panel: "別のコンピューターで %{app} を使っていますか？プランと設定を持ってくることができます。"
+    import: "バックアップを読み込む"
+    importing: "読み込んでいます…"
   name:
     title: "何とお呼びしましょうか？"
     hint: "先生はレッスンでこの名前を使います。"
@@ -708,6 +719,14 @@ handout:
     answer_grid: "解答一覧"
 
 settings:
+  notes:
+    title: "学習の好み"
+    enabled: "学び方の好みを先生にメモしてもらい、授業で使う"
+    hint: "先生は気づいたこと（たとえば実例のほうが分かりやすいなど）をメモし、毎回の授業の始めに読みます。自由に書き足したり、直したり、消したりできます。メモはこのコンピューターに保存され、授業と一緒にAIの提供元へ送られます。"
+    placeholder: "どのように勉強したいかを書いてください：ペース、例の種類、苦手なこと…"
+    save: "メモを保存"
+    open: "エディターで開く"
+    open_after_save: "一度保存するとファイルが作られます"
   teacher:
     title: "担当の先生"
     hint: "レッスンの先生を選びます。対応する音声がインストールされていれば、それも選ばれます。音声は下で変更できます。"
@@ -721,6 +740,7 @@ settings:
   language: "言語"
   save: "保存"
   discard: "変更を取り消す"
+  unsaved: "未保存の変更があります"
   data_dir: "データの保存先：%{path}"
   quiz_size: "1回のクイズの問題数"
   quiz_style:
@@ -731,6 +751,18 @@ settings:
     true_false: "正誤式（Cebraspe）"
     now_true_false: "この試験では：正誤式。"
     now_choice: "この試験では：選択式。"
+  transfer:
+    title: "別のコンピューターへ移す"
+    hint: "プラン、学習の記録、テキスト、記述答案、設定を1つのファイルに保存し、別のコンピューターで開きます。AI（サービス、キー、モデル、接続したアカウント）はファイルに含まれません。コンピューターごとに設定してください。"
+    hint_panel: "プラン、進捗、教材、記述式の解答、設定を1つのファイルに保存し、別のコンピューターで開けます。ライセンスとサインイン情報はファイルに含まれません。各コンピューターでサインインしてください。"
+    export: "バックアップを書き出す…"
+    import: "バックアップを読み込む…"
+    working: "ファイルを準備しています…"
+    file_kind: "%{app} のバックアップ"
+    confirm: "%{file} を読み込みますか？"
+    confirm_hint: "このコンピューターのプランと学習の記録は、ファイルの内容に置き換わります。その前に、今の内容のコピーをアプリのデータ内の backups フォルダーに保存します。ここで設定した AI はそのままです。"
+    confirm_button: "読み込んで置き換える"
+    cancel: "キャンセル"
   feedback:
     title: "効果音とアニメーション"
     sounds: "操作音（クリック、正解、達成）"
@@ -790,7 +822,7 @@ settings:
     provider_hint: "提供元を変えると、下のアドレスとモデルが自動で入ります。入力済みのキーは残ります。保存すると適用されます。"
     base_url: "アドレス"
     api_key: "APIキー"
-    key_from_env: ".env ファイルから読み込み"
+    key_from_env: "OPENAI_API_KEY（.env ファイルまたはシステム変数）から読み込み。別のキーを入力するとそちらを使います。"
     model_plan: "プラン用モデル"
     model_tutor: "先生役のモデル"
     model_quiz: "クイズ用モデル"
@@ -917,6 +949,8 @@ working:
   minutes: "%{minutes}分"
 
 notice:
+  backup_imported: "バックアップを読み込みました。プラン、学習の記録、設定がそろっています。"
+  backup_imported_ai: "バックアップを読み込みました。残りはこのコンピューターの AI の設定だけです。"
   mock_card_read: "解答用紙を読み取りました：%{filled} 問にマーク。提出前に確認してください。"
   mock_card_read_doubtful: "解答用紙を読み取りました：%{filled} 問にマーク、%{doubtful} 問は要確認（強調表示）。"
   courses_updated: "クラスから新しい・更新されたコースが %{count} 件届きました。"
@@ -942,6 +976,7 @@ notice:
   review_saved_no_date: "復習を記録しました。"
   quiz_saved: "クイズを記録しました：%{total} 問中 %{correct} 問正解。"
   nothing_heard: "何も聞こえませんでした。マイクに少し近づいて話してください。"
+  not_understood: "声は聞こえましたが、言葉を聞き取れませんでした。もう一度、少しゆっくり話してください。"
   exported: "レポートを %{path} に保存しました。"
   handout_saved: "テキストを %{path} に保存しました。"
   board_imported: "%{used} 件を使用、%{set_aside} 件を要項の範囲外として除外しました。"
@@ -1143,6 +1178,9 @@ discursive:
     case_language_hint: "標準的な日本語：文法、語の使い方、漢字・仮名の表記、句読点。"
 
 error:
+  backup:
+    not_a_backup: "このファイルは %{app} のバックアップではないか、壊れています。"
+    too_new: "このバックアップは新しいバージョンの %{app} で作られました。アプリを更新してからもう一度お試しください。"
   mock:
     card_image: "写真を開けませんでした。JPG か PNG を使ってください。"
     card_markers: "解答用紙の四隅の黒い四角が見つかりません。明るい場所で、用紙全体を正面から撮ってください。"
@@ -1198,6 +1236,7 @@ error:
     vision_rejected: "AIサーバーが画像を拒否しました（HTTP %{status}）。画像対応モデルが画像を受け付けるか確認してください。"
     connection: "%{url} のAIサーバーに接続できませんでした。"
     auth: "AIサーバーがキーを拒否しました。設定でAPIキーを確認してください。"
+    auth_detail: "AI サーバーがキーを拒否しました（%{detail}）。設定で API キーを確認してください。"
     copilot: "GitHub Copilot のサインインまたはリクエストに失敗しました。アカウントのサインインとプランを確認してください。"
     rate_limited: "AIの利用上限に達しました。少し待ってからもう一度お試しください。"
     http: "AIサーバーがエラーを返しました（HTTP %{status}）。"
@@ -1951,3 +1990,12 @@ developer:
   present: "表示する"
   present_stop: "プレゼンテーションを終了"
   presenting: "%{client} のブランドで表示中です。終了するまで開発用の帯は表示されません。顧客に見せるにはこのウィンドウを閉じてください。"
+audio_devices:
+  title: "マイクと音声"
+  button: "マイクと音声"
+  microphone: "マイク"
+  output: "音声（スピーカーまたはヘッドホン）"
+  system_default: "システムの既定"
+  not_connected: "%{name}（未接続）"
+  refresh: "一覧を更新"
+  hint: "変更はすぐに反映されます。授業の途中でも使えます。"

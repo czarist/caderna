@@ -21,7 +21,14 @@ pub fn show(app: &mut KnowGiverApp, ui: &mut egui::Ui) {
         .ui
         .settings_draft
         .get_or_insert_with(|| engine.settings().clone());
+    let backup_to_import = &mut app.ui.backup_to_import;
     widgets::header(ui, &t!("settings.title"), &t!("settings.subtitle"));
+
+    // Save stays in view: at the end of a long page it was easy to miss,
+    // and leaving without it dropped every change.
+    egui::Panel::bottom("settings_save_bar")
+        .frame(egui::Frame::NONE.inner_margin(egui::Margin::symmetric(0, 8)))
+        .show(ui, |ui| save_bar(ui, engine, draft, &mut actions));
 
     egui::ScrollArea::vertical().show(ui, |ui| {
         developer_views(ui, engine, &mut actions);
@@ -38,6 +45,8 @@ pub fn show(app: &mut KnowGiverApp, ui: &mut egui::Ui) {
         ai_section(ui, engine, draft, &mut actions);
         ui.add_space(12.0);
         voice_section(ui, engine, draft, &mut actions);
+        ui.add_space(12.0);
+        notes_section(ui, engine, draft, &mut actions);
         ui.add_space(12.0);
         models_section(ui, engine, draft, &mut actions);
         ui.add_space(12.0);
@@ -80,6 +89,10 @@ pub fn show(app: &mut KnowGiverApp, ui: &mut egui::Ui) {
             feedback_section(ui, draft);
         });
         ui.add_space(12.0);
+        section(ui, &t!("settings.transfer.title"), |ui| {
+            transfer_section(ui, engine, backup_to_import, &mut actions);
+        });
+        ui.add_space(12.0);
         about_section(ui, draft);
         school_rules(ui, engine);
         if let Some(command) = super::demo::activation(ui, engine) {
@@ -89,22 +102,6 @@ pub fn show(app: &mut KnowGiverApp, ui: &mut egui::Ui) {
         legal_section(ui, engine, &mut actions);
         ui.add_space(12.0);
 
-        let changed = draft != engine.settings();
-        ui.horizontal(|ui| {
-            if ui
-                .add_enabled(changed, egui::Button::new(t!("settings.save")))
-                .clicked()
-            {
-                actions.send(Command::SaveSettings(draft.clone()));
-            }
-            if ui
-                .add_enabled(changed, egui::Button::new(t!("settings.discard")))
-                .clicked()
-            {
-                *draft = engine.settings().clone();
-            }
-        });
-        ui.add_space(8.0);
         widgets::hint(
             ui,
             &t!(
@@ -114,6 +111,31 @@ pub fn show(app: &mut KnowGiverApp, ui: &mut egui::Ui) {
         );
     });
     actions.run(app);
+}
+
+fn save_bar(ui: &mut egui::Ui, engine: &Engine, draft: &mut Settings, actions: &mut Actions) {
+    let changed = draft != engine.settings();
+    ui.horizontal(|ui| {
+        if ui
+            .add_enabled(changed, egui::Button::new(t!("settings.save")))
+            .clicked()
+        {
+            actions.send(Command::SaveSettings(draft.clone()));
+        }
+        if ui
+            .add_enabled(changed, egui::Button::new(t!("settings.discard")))
+            .clicked()
+        {
+            *draft = engine.settings().clone();
+        }
+        if changed {
+            ui.label(
+                RichText::new(t!("settings.unsaved"))
+                    .small()
+                    .color(theme::palette(ui.ctx()).muted),
+            );
+        }
+    });
 }
 
 /// "What should we call you?", shared with the welcome screen. Returns the
@@ -172,6 +194,84 @@ fn developer_views(ui: &mut egui::Ui, engine: &Engine, actions: &mut Actions) {
         ui.label(RichText::new(now).small());
     });
     ui.add_space(12.0);
+}
+
+/// Export the study to a file, or import one from another computer. An
+/// import replaces this computer's study, so it asks once more.
+fn transfer_section(
+    ui: &mut egui::Ui,
+    engine: &Engine,
+    pending: &mut Option<std::path::PathBuf>,
+    actions: &mut Actions,
+) {
+    let hint = if kg_brand::has_server() {
+        t!("settings.transfer.hint_panel")
+    } else {
+        t!("settings.transfer.hint")
+    };
+    widgets::hint(ui, &hint);
+    ui.add_space(6.0);
+    if engine.backup_busy() {
+        ui.horizontal(|ui| {
+            ui.spinner();
+            ui.label(t!("settings.transfer.working"));
+        });
+        return;
+    }
+    ui.horizontal(|ui| {
+        let exports = !engine.restricted(kg_engine::Restriction::ExportHandouts);
+        if ui
+            .add_enabled(exports, egui::Button::new(t!("settings.transfer.export")))
+            .on_disabled_hover_text(t!("restrictions.export_handouts"))
+            .clicked()
+            && let Some(path) = rfd::FileDialog::new()
+                .set_file_name(kg_engine::backup_file_name(Engine::today()))
+                .add_filter(
+                    t!("settings.transfer.file_kind"),
+                    &[kg_engine::BACKUP_EXTENSION],
+                )
+                .save_file()
+        {
+            actions.send(Command::ExportBackup(path));
+        }
+        if ui.button(t!("settings.transfer.import")).clicked()
+            && let Some(path) = pick_backup()
+        {
+            *pending = Some(path);
+        }
+    });
+    let Some(path) = pending.clone() else {
+        return;
+    };
+    ui.add_space(6.0);
+    let p = theme::palette(ui.ctx());
+    let file = path
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    widgets::callout(ui, p.warning, |ui| {
+        ui.label(RichText::new(t!("settings.transfer.confirm", file = file)).strong());
+        ui.label(t!("settings.transfer.confirm_hint"));
+        ui.horizontal(|ui| {
+            if widgets::primary_button(ui, &t!("settings.transfer.confirm_button")).clicked() {
+                actions.send(Command::ImportBackup(path.clone()));
+                *pending = None;
+            }
+            if ui.button(t!("settings.transfer.cancel")).clicked() {
+                *pending = None;
+            }
+        });
+    });
+}
+
+/// Asks for a backup file to import.
+pub(crate) fn pick_backup() -> Option<std::path::PathBuf> {
+    rfd::FileDialog::new()
+        .add_filter(
+            t!("settings.transfer.file_kind"),
+            &[kg_engine::BACKUP_EXTENSION],
+        )
+        .pick_file()
 }
 
 /// Interface sounds and motion. The volume is heard as it is chosen, before
@@ -466,12 +566,66 @@ fn ai_section(ui: &mut egui::Ui, engine: &Engine, draft: &mut Settings, actions:
     });
 }
 
+/// The student's preference notes: on or off, and the file to edit.
+fn notes_section(ui: &mut egui::Ui, engine: &Engine, draft: &mut Settings, actions: &mut Actions) {
+    section(ui, &t!("settings.notes.title"), |ui| {
+        ui.checkbox(&mut draft.student_notes, t!("settings.notes.enabled"));
+        widgets::hint(ui, &t!("settings.notes.hint"));
+        ui.add_space(6.0);
+        // (as saved when editing began, as edited); the saved text follows
+        // the tutor's additions while nothing is being edited.
+        let id = egui::Id::new("student_notes_edit");
+        let saved = engine.student_notes();
+        let (mut base, mut text) = ui
+            .ctx()
+            .data(|d| d.get_temp::<(String, String)>(id))
+            .unwrap_or_else(|| (saved.to_owned(), saved.to_owned()));
+        if base == text && base != saved {
+            base = saved.to_owned();
+            text = saved.to_owned();
+        }
+        ui.add(
+            egui::TextEdit::multiline(&mut text)
+                .hint_text(t!("settings.notes.placeholder"))
+                .desired_rows(8)
+                .desired_width(f32::INFINITY),
+        );
+        ui.horizontal(|ui| {
+            let edited = text != base;
+            if ui
+                .add_enabled(edited, egui::Button::new(t!("settings.notes.save")))
+                .clicked()
+            {
+                actions.send(Command::SaveStudentNotes(text.clone()));
+                base = text.clone();
+            }
+            let path = engine.paths().student_notes();
+            if ui
+                .add_enabled(path.exists(), egui::Button::new(t!("settings.notes.open")))
+                .on_disabled_hover_text(t!("settings.notes.open_after_save"))
+                .clicked()
+            {
+                crate::app::open_file(&path);
+            }
+        });
+        ui.ctx().data_mut(|d| d.insert_temp(id, (base, text)));
+    });
+}
+
 pub(crate) fn voice_section(
     ui: &mut egui::Ui,
     engine: &Engine,
     draft: &mut Settings,
     actions: &mut Actions,
 ) {
+    section(ui, &t!("audio_devices.title"), |ui| {
+        crate::audio_devices::pickers(
+            ui,
+            &mut draft.input_device,
+            &mut draft.output_device,
+            actions,
+        );
+    });
     section(ui, &t!("settings.voice.title"), |ui| {
         ui.checkbox(&mut draft.voice_enabled, t!("settings.voice.enabled"));
         ui.checkbox(&mut draft.auto_stop, t!("settings.voice.auto_stop"));

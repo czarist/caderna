@@ -16,6 +16,17 @@ e pede um novo aceite sempre que a versão muda.
 O Caderna é oferecido só no Brasil e só em português do Brasil. Não há versões em outros
 idiomas ou regiões.
 
+## Novidades da versão 2026-11-29.1 (preferências de estudo), ainda sem revisão
+
+- Política (seções 3 e 4): o tutor anota como o aluno gosta de aprender, num arquivo no
+  computador dele (`notes/student-notes.md`), que ele pode editar. Com a opção ligada (vem
+  ligada), as anotações vão à IA pelo Painel com a aula. Elas podem conter dados pessoais;
+  revisar a base legal, a opção ligada por padrão e o uso por menores de idade.
+- Sem mudança nos textos: o aluno pode exportar os estudos para um arquivo e levá-lo a
+  outro computador. O arquivo não é criptografado e inclui essas anotações; a licença e
+  o acesso ao Painel não vão nele. A exportação fica bloqueada quando a escola bloqueia a
+  das apostilas. Conferir se convém citar o arquivo na Política.
+
 ## Novidades da versão 2026-11-17.3 (professor em vários computadores)
 
 - Política (seção 3): o progresso do professor nos planos que publicou e o tempo de estudo
