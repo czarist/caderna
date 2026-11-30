@@ -37,8 +37,12 @@ macro_rules! t {
 mod accounts;
 mod app;
 mod art;
+mod audio_devices;
 mod brand;
 mod capture;
+mod code_colors;
+mod emoji;
+mod emoji_set;
 mod export;
 mod i18n;
 mod icon;
