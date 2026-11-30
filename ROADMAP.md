@@ -111,14 +111,14 @@ dedicated card; each GPU build falls back to the next and finally to the CPU.
 
 ## Current Status
 
-Version 0.7.0 of the white-label base, forked from Know Giver 0.39.3 on 2026-11-08; 0.2.0
+Version 0.8.0 of the white-label base, forked from Know Giver 0.39.3 on 2026-11-08; 0.2.0
 added classes in the cloud (Phase W7); 0.3.0 voice downloads on Linux and macOS and
 Cebraspe-style true/false quizzes; 0.4.0 the Caderna panel (Phase W6: online licences,
 access codes, modules and student restrictions per school, charges and subscriptions,
 build channels, app releases on the panel) and one device token per data folder; 0.5.1
 email and password sign-in with the panel's own captcha, synced with Know Giver 0.41.2 (microphone only on the student's turn or
 after the tutor's question, lessons kept in Portuguese, one desktop icon on reinstall)
-and Nemotron speech recognition by computer (8 GB minimum); 0.7.0, synced with Know Giver 0.45.1: interface sounds, celebrations, lesson pause and play, and a longer wait before the tutor answers. Everything Know Giver does
+and Nemotron speech recognition by computer (8 GB minimum); 0.7.0, synced with Know Giver 0.45.1: interface sounds, celebrations, lesson pause and play, and a longer wait before the tutor answers; 0.8.0, synced with Know Giver 0.47.5 (without Korean): study backups that leave the licence and panel session out, microphone and sound switched during a lesson, the whole board with code, emoji and reactions, and study preference notes. Everything Know Giver does
 is here (edital → plan, voice lessons with whiteboard,
 handouts and reader, quizzes and reviews, mock exams, written answers with local OCR,
 challenges, five UI languages, account sign-ins, tray and reminders). Know Giver's own
@@ -883,6 +883,11 @@ student fixes it in a minute); a generated exam prints cleanly; a sitting surviv
 the app; the grade matches a hand count.
 
 ## Not yet verified
+- Sync with Know Giver 0.47.5 (0.8.0): checked by unit and engine tests only. Not yet tried:
+  moving a backup between two computers signed in to a real panel (class sync afterwards),
+  an import from the first setup screen, switching devices mid-lesson on real hardware,
+  and the preference notes through the panel's AI. An import also brings plans the student
+  made before joining a school; decide whether students may import those.
 - Interface sounds and lesson pause (synced from Know Giver 0.45.1): listen to every cue on
   real speakers and headphones (volume against the tutor's voice, whether the hover tick
   tires over a long session); check that a cue never reaches the transcription; pause and

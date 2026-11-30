@@ -6,6 +6,7 @@
 //! that [`Engine::poll`] applies on the UI thread.
 
 mod accounts;
+mod backup;
 mod board;
 mod challenges;
 mod child_job;
@@ -23,6 +24,7 @@ pub mod license;
 mod mock;
 mod models;
 mod modules;
+mod notes;
 mod ocr;
 mod panel_brand;
 mod paths;
@@ -53,6 +55,7 @@ use std::time::Instant;
 use chrono::NaiveDate;
 
 pub use accounts::AccountAction;
+pub use backup::{BACKUP_EXTENSION, BackupProblem, backup_file_name, finish_import};
 pub use board::{BoardItem, BoardJob};
 pub use classes::{ClassRole, ClassStudent, Classroom, CourseSummary, StudentCourse};
 pub use demo::DemoStatus;
@@ -77,7 +80,7 @@ pub use kg_audio::{
     AudioError, CloudSpeechConfig, Cue, CueGroup, EnglishVoice, KokoroVoice, ModelId, PiperVoice,
     SttEngine, TtsBackend, Voice, VoiceGender, WhisperModel,
 };
-pub use kg_audio::{EXPRESSIVENESS_RANGE, RHYTHM_VARIATION_RANGE};
+pub use kg_audio::{EXPRESSIVENESS_RANGE, RHYTHM_VARIATION_RANGE, input_devices, output_devices};
 pub use kg_handout::omr::OmrError;
 pub use kg_handout::{
     CjkScript, Document as HandoutDocument, ExamLabels, Exercise as HandoutExercise, HandoutError,
@@ -245,6 +248,17 @@ pub enum Command {
     LoadClassrooms,
     /// Brings courses and progress up to date with the panel now.
     SyncClasses,
+    /// Switches the microphone (`None`: system default) at once, also in the
+    /// middle of a lesson, and keeps the choice.
+    SetInputDevice(Option<String>),
+    /// Switches the speakers or headphones (`None`: system default) at once,
+    /// also in the middle of a lesson, and keeps the choice.
+    SetOutputDevice(Option<String>),
+    /// Saves the student's preference notes as edited in Settings.
+    SaveStudentNotes(String),
+    /// Reacts to turn `index` of the lesson with an emoji (`None` takes the
+    /// reaction back); the tutor reads it in the next turn.
+    ReactToTurn(usize, Option<String>),
     TestConnection,
     /// Tests settings not saved yet (first-run setup).
     TestAiConfig(Box<AiConfig>),
@@ -496,6 +510,13 @@ pub enum Command {
         path: PathBuf,
         content: String,
     },
+
+    /// Writes the student's study and preferences, without this computer's
+    /// AI, to a backup file for another computer.
+    ExportBackup(PathBuf),
+    /// Replaces this computer's study with a backup file (a backup of the
+    /// current study is kept first).
+    ImportBackup(PathBuf),
 }
 
 /// Top-level error, wrapping each layer's error.
@@ -584,6 +605,8 @@ pub enum EngineError {
     Developer(#[from] developer::DeveloperError),
     #[error("the first-run setup is missing a choice")]
     SetupIncomplete,
+    #[error("backup refused: {0}")]
+    Backup(BackupProblem),
 }
 
 /// Something the UI should tell the user about.
@@ -612,6 +635,8 @@ pub enum Notice {
         total: u32,
     },
     NothingHeard,
+    /// Speech was heard but no recognizer made words of it.
+    NotUnderstood,
     Exported(PathBuf),
     HandoutSaved(PathBuf),
     ContentPrepared(PrepareSummary),
@@ -704,6 +729,7 @@ pub(crate) enum Event {
     },
     HandoutFinished(Result<reader::SavedHandout, EngineError>),
     Reader(reader::ReaderEvent),
+    Backup(backup::BackupEvent),
     Prepare(prepare::PrepareEvent),
     BoardImported(Result<board::BoardImport, EngineError>),
     AnswerKeyRead {
@@ -818,6 +844,9 @@ pub struct Engine {
     license: Option<license::License>,
     panel: server::Panel,
     classes: classes::Classes,
+    backup: backup::BackupState,
+    /// The student's preference notes, as saved (see `notes`).
+    student_notes: String,
 }
 
 impl std::fmt::Debug for Engine {
@@ -849,6 +878,7 @@ impl Engine {
                 Store::open_in_memory()?
             }
         };
+        backup::discard_staging(&paths);
         let vault = server::Vault::system(&paths);
         let active = developer::active();
         tracing::info!(
@@ -930,6 +960,7 @@ impl Engine {
         });
         let (events_tx, events_rx) = mpsc::channel();
         let models = ModelStore::new(paths.models_dir());
+        let student_notes = notes::read(&paths);
         settings.voice = settings.voice.runnable(|id| models.is_installed(id));
         let mut engine = Self {
             store,
@@ -992,7 +1023,10 @@ impl Engine {
             license: None,
             panel: server::Panel::default(),
             classes: classes::Classes::default(),
+            backup: backup::BackupState::default(),
+            student_notes,
         };
+        engine.apply_audio_devices();
         engine.restore_chatgpt_session();
         engine.recover_writing();
         engine.reload_plans();
@@ -1016,9 +1050,12 @@ impl Engine {
         &self.settings
     }
 
-    /// True when the API key comes from `.env`.
+    /// True when the API key comes from `OPENAI_API_KEY` (`.env` or a
+    /// system variable) rather than from Settings.
     pub fn api_key_from_env(&self) -> bool {
-        !self.env_ai.api_key.is_empty() && self.settings.ai.api_key == self.env_ai.api_key
+        !self.env_ai.api_key.is_empty()
+            && self.settings.ai.api_key == self.env_ai.api_key
+            && settings::same_server(&self.settings.ai, &self.env_ai)
     }
 
     pub fn paths(&self) -> &AppPaths {
@@ -1326,6 +1363,21 @@ impl Engine {
                 self.sync_classes_now();
                 Ok(())
             }
+            Command::SaveStudentNotes(text) => self.save_student_notes(text),
+            Command::ReactToTurn(index, reaction) => {
+                self.react_to_turn(index, reaction);
+                Ok(())
+            }
+            Command::SetInputDevice(name) => {
+                let mut settings = self.settings.clone();
+                settings.input_device = name;
+                self.store_audio_devices(settings)
+            }
+            Command::SetOutputDevice(name) => {
+                let mut settings = self.settings.clone();
+                settings.output_device = name;
+                self.store_audio_devices(settings)
+            }
             Command::InstallOcrModel => self.install_ocr_model(),
             Command::CancelOcrModelDownload => {
                 self.cancel_ocr_model_download();
@@ -1527,6 +1579,8 @@ impl Engine {
                 Ok(())
             }
             Command::DeleteMockAttempt(id) => self.delete_mock_attempt(id),
+            Command::ExportBackup(path) => self.export_backup(path),
+            Command::ImportBackup(path) => self.import_backup(path),
             Command::ExportProgress { path, content } => {
                 std::fs::write(&path, content).map_err(|source| EngineError::Export {
                     path: path.clone(),
@@ -1598,6 +1652,7 @@ impl Engine {
                 Event::HandoutTopic { topic, json } => self.on_handout_topic(topic, &json),
                 Event::HandoutFinished(result) => self.on_handout_finished(result),
                 Event::Reader(event) => self.on_reader_event(event),
+                Event::Backup(event) => self.on_backup_event(event),
                 Event::Prepare(event) => self.on_prepare_event(event),
                 Event::BoardImported(result) => self.on_board_imported(result),
                 Event::AnswerKeyRead { exam, result } => self.on_answer_key_read(exam, result),
@@ -1679,6 +1734,7 @@ impl Engine {
             || (settings.speech_rate - self.settings.speech_rate).abs() > f32::EPSILON;
         settings.save(&mut self.store, &self.env_ai)?;
         self.settings = settings;
+        self.apply_audio_devices();
         self.start_local_ocr_server();
         if voice_changed {
             self.stop_audio();
@@ -1686,6 +1742,21 @@ impl Engine {
         }
         self.notices.push(Notice::SettingsSaved);
         Ok(())
+    }
+
+    /// Saves a new microphone or output without the "saved" notice: open
+    /// recordings and playback move to it on their own.
+    fn store_audio_devices(&mut self, mut settings: Settings) -> Result<(), EngineError> {
+        settings.normalize();
+        settings.save(&mut self.store, &self.env_ai)?;
+        self.settings = settings;
+        self.apply_audio_devices();
+        Ok(())
+    }
+
+    fn apply_audio_devices(&self) {
+        kg_audio::set_input_device(self.settings.input_device.clone());
+        kg_audio::set_output_device(self.settings.output_device.clone());
     }
 
     fn test_connection(&mut self) {
@@ -1803,6 +1874,7 @@ impl Engine {
                         )
                     })
                     .collect(),
+                student_notes: self.notes_for_tutor(),
             },
             topic.title.clone(),
         ))

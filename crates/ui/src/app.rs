@@ -189,6 +189,9 @@ pub struct UiState {
     pub tour_step: usize,
     pub reader: crate::screens::reader::ReaderUi,
     pub discursive: crate::screens::discursive::DiscursiveUi,
+    /// A backup picked in Settings, waiting for the student to confirm that
+    /// it replaces this computer's study.
+    pub backup_to_import: Option<std::path::PathBuf>,
 }
 
 /// The eframe application.
@@ -323,6 +326,7 @@ impl KnowGiverApp {
                 tour_step: 0,
                 reader: Default::default(),
                 discursive: Default::default(),
+                backup_to_import: None,
             },
             toasts: Vec::new(),
             taskbar_icon: crate::window_icon::TaskbarIcon::default(),
@@ -370,6 +374,57 @@ impl KnowGiverApp {
     #[cfg(test)]
     pub(crate) fn clear_toasts(&mut self) {
         self.toasts.clear();
+    }
+
+    /// Closes the study data, puts the imported backup in its place and opens
+    /// it again. Without an AI on this computer the setup opens on that step.
+    fn reload_after_import(&mut self, ctx: &egui::Context) {
+        let Ok(engine) = &self.engine else {
+            return;
+        };
+        let paths = engine.paths().clone();
+        let env_ai = engine.env_ai().clone();
+        // The database file must be closed before it is replaced.
+        self.engine = Err(String::new());
+        let finished = kg_engine::finish_import(&paths);
+        self.engine = match Engine::new(paths, env_ai) {
+            Ok(mut engine) => {
+                let waker_ctx = ctx.clone();
+                engine.set_waker(Arc::new(move || waker_ctx.request_repaint()));
+                crate::brand::apply(engine.panel_brand());
+                theme::apply(ctx);
+                i18n::set(&engine.settings().locale);
+                Ok(engine)
+            }
+            Err(err) => {
+                tracing::error!(%err, "engine failed to reopen after an import");
+                Err(i18n::error_message(&err))
+            }
+        };
+        self.ui.settings_draft = None;
+        self.ui.setup = Default::default();
+        self.ui.backup_to_import = None;
+        let needs_setup = self.engine.as_ref().is_ok_and(Engine::needs_setup);
+        self.ui.screen = if needs_setup {
+            Screen::Setup
+        } else {
+            Screen::Today
+        };
+        // The setup may also open only for the terms or the role.
+        let needs_ai = self
+            .engine
+            .as_ref()
+            .is_ok_and(|engine| engine.settings().ai_setup_pending);
+        match finished {
+            Ok(()) if needs_ai => {
+                self.push_toast(t!("notice.backup_imported_ai").into_owned(), false);
+            }
+            Ok(()) => self.push_toast(t!("notice.backup_imported").into_owned(), false),
+            Err(err) => {
+                tracing::error!(%err, "could not put the imported backup in place");
+                self.push_toast(i18n::error_message(&err), true);
+            }
+        }
     }
 
     /// The messages on screen, for tests.
@@ -897,6 +952,13 @@ impl eframe::App for KnowGiverApp {
             }
             Err(_) => Vec::new(),
         };
+        if self
+            .engine
+            .as_mut()
+            .is_ok_and(|engine| engine.take_reload_request())
+        {
+            self.reload_after_import(ctx);
+        }
         let mut go_to_reader = false;
         for notice in &notices {
             // A new environment is chosen: start again in it.

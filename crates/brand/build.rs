@@ -80,7 +80,7 @@ fn main() -> Result<(), String> {
     text(
         "TERMS_VERSION",
         if f.legal.version.is_empty() {
-            "2026-11-08.1"
+            "2026-11-28.1"
         } else {
             &f.legal.version
         },

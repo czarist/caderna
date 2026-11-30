@@ -311,6 +311,9 @@ lesson:
   type_hint: "输入后按 Enter"
   board: "板书"
   board_empty: "课堂要点会显示在这里。"
+  board_older: "查看之前的板书"
+  board_newer: "回到最新"
+  board_earlier: "之前的页面"
   board_tip: "考试提示"
   board_example: "例子"
   board_image_source: "图片：Wikipedia · %{title}"
@@ -320,6 +323,10 @@ lesson:
   resume: "从暂停处继续"
   interrupt: "打断老师（Esc）"
   captions: "字幕"
+  emoji: "表情符号"
+  send_keys: "Enter 发送 · Shift+Enter 换行"
+  react: "回应"
+  reaction_remove: "取消回应"
   transcript: "对话记录与聊天"
   keys: "按住空格键说话 · Esc 打断老师"
   open_settings: "打开设置"
@@ -497,6 +504,10 @@ setup:
   language:
     title: "选择语言 · Choose your language"
     hint: "应用、老师和给 AI 的指令都会使用这种语言。之后可以在设置中更改。"
+    moving: "已经在另一台电脑上使用 %{app}？导入你的计划和偏好设置，这里只需设置 AI。"
+    moving_panel: "已经在另一台电脑上使用 %{app}？可以导入你的计划和偏好设置。"
+    import: "导入备份"
+    importing: "正在导入…"
   name:
     title: "我们该怎么称呼你？"
     hint: "老师上课时会用这个名字。"
@@ -708,6 +719,14 @@ handout:
     answer_grid: "答案速查"
 
 settings:
+  notes:
+    title: "我的学习偏好"
+    enabled: "让老师记录我喜欢的学习方式，并在上课时使用"
+    hint: "老师会记下注意到的情况（例如你更喜欢实际例子），并在每节课开始时阅读这些记录。你可以随意添加、修改或删除。记录保存在你的电脑上，并会随课程一起发送给 AI 服务商。"
+    placeholder: "写下你喜欢怎样学习：节奏、例子类型、觉得难的地方……"
+    save: "保存记录"
+    open: "在编辑器中打开"
+    open_after_save: "先保存一次以创建文件"
   teacher:
     title: "授课老师"
     hint: "选择给你上课的老师。如果已安装对应的语音，也会一起选中；语音可在下方更改。"
@@ -721,6 +740,7 @@ settings:
   language: "语言"
   save: "保存"
   discard: "放弃更改"
+  unsaved: "有未保存的更改"
   data_dir: "你的数据保存在 %{path}"
   quiz_size: "每次测验的题数"
   quiz_style:
@@ -731,6 +751,18 @@ settings:
     true_false: "判断题（Cebraspe）"
     now_true_false: "本考试：判断题。"
     now_choice: "本考试：选择题。"
+  transfer:
+    title: "迁移到另一台电脑"
+    hint: "把学习计划、学习记录、讲义、主观题作答和偏好设置保存到一个文件中，在另一台电脑上打开。AI（服务、密钥、模型和已连接的账号）不包含在文件中，请在每台电脑上分别设置。"
+    hint_panel: "将计划、进度、讲义、论述题答案和偏好设置保存到一个文件中，然后在另一台电脑上打开。文件不包含许可证和登录信息：请在每台电脑上分别登录。"
+    export: "导出备份…"
+    import: "导入备份…"
+    working: "正在准备文件…"
+    file_kind: "%{app} 备份"
+    confirm: "导入 %{file}？"
+    confirm_hint: "这台电脑上的学习计划和学习记录将被文件中的内容替换。在此之前，当前内容的副本会保存在应用数据中的 backups 文件夹里。这里设置的 AI 保持不变。"
+    confirm_button: "导入并替换"
+    cancel: "取消"
   feedback:
     title: "音效与动画"
     sounds: "界面音效（点击、答对、成就）"
@@ -790,7 +822,7 @@ settings:
     provider_hint: "更换服务商会自动填写下方的地址和模型，已输入的密钥会保留。保存后生效。"
     base_url: "地址"
     api_key: "API 密钥"
-    key_from_env: "从 .env 文件加载"
+    key_from_env: "来自 OPENAI_API_KEY（.env 文件或系统变量）。输入其他密钥即可使用你自己的密钥。"
     model_plan: "计划模型"
     model_tutor: "老师模型"
     model_quiz: "测验模型"
@@ -917,6 +949,8 @@ working:
   minutes: "%{minutes} 分钟"
 
 notice:
+  backup_imported: "备份已导入：学习计划、学习记录和偏好设置都在这里了。"
+  backup_imported_ai: "备份已导入。只剩下这台电脑的 AI 需要设置。"
   mock_card_read: "已读取答题卡：%{filled} 题有标记。交卷前请核对。"
   mock_card_read_doubtful: "已读取答题卡：%{filled} 题有标记，%{doubtful} 题需要核对（已高亮）。"
   courses_updated: "你的班级有 %{count} 门新增或更新的课程。"
@@ -942,6 +976,7 @@ notice:
   review_saved_no_date: "复习已记录。"
   quiz_saved: "测验已记录：%{total} 题答对 %{correct} 题。"
   nothing_heard: "没有听到声音。请靠近麦克风一点再说。"
+  not_understood: "听到了你的声音，但没听清说的内容。请再说一遍，稍微慢一点。"
   exported: "报告已保存到 %{path}。"
   handout_saved: "讲义已保存到 %{path}。"
   board_imported: "使用 %{used} 项，%{set_aside} 项因不在考试大纲范围内而搁置。"
@@ -1143,6 +1178,9 @@ discursive:
     case_language_hint: "规范的书面中文：语法、用词、用字和标点。"
 
 error:
+  backup:
+    not_a_backup: "这个文件不是 %{app} 备份，或者已损坏。"
+    too_new: "这个备份由更新版本的 %{app} 创建。请更新应用后再试。"
   mock:
     card_image: "无法打开照片。请使用 JPG 或 PNG。"
     card_markers: "没有找到答题卡四个角的黑色方块。请在光线充足处正面拍下整张答题卡。"
@@ -1198,6 +1236,7 @@ error:
     vision_rejected: "AI 服务器拒绝了图片（HTTP %{status}）。请确认图片模型支持图片。"
     connection: "无法连接到 %{url} 的 AI 服务器。"
     auth: "AI 服务器拒绝了密钥。请在设置中检查 API 密钥。"
+    auth_detail: "AI 服务器拒绝了该密钥（%{detail}）。请在设置中检查 API 密钥。"
     copilot: "GitHub Copilot 登录或请求失败。请检查账户登录状态和套餐。"
     rate_limited: "已达到 AI 使用上限。请稍等片刻后重试。"
     http: "AI 服务器返回了错误（HTTP %{status}）。"
@@ -1951,3 +1990,12 @@ developer:
   present: "演示"
   present_stop: "停止演示"
   presenting: "正在以 %{client} 的品牌演示。停止前不显示开发标识；关闭此窗口即可向客户展示。"
+audio_devices:
+  title: "麦克风和声音"
+  button: "麦克风和声音"
+  microphone: "麦克风"
+  output: "声音（扬声器或耳机）"
+  system_default: "系统默认"
+  not_connected: "%{name}（未连接）"
+  refresh: "刷新列表"
+  hint: "更改立即生效，上课途中也可以。"
